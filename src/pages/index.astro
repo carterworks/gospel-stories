@@ -16,6 +16,11 @@ const formattedBuildTime = new Intl.DateTimeFormat("en", {
     <header class="index-intro">
       <h1>Gospel Stories</h1>
       <p>Choose a story to begin.</p>
+      <div class="continue-reading" data-continue-reading hidden>
+        <span class="continue-reading-label">Continue reading</span>
+        <a href="/"></a>
+        <span class="continue-reading-detail" data-continue-reading-detail></span>
+      </div>
     </header>
 
     {collections.map((collection) => (
@@ -27,7 +32,7 @@ const formattedBuildTime = new Intl.DateTimeFormat("en", {
               <h3 id={`${book.slug}-title`}>{book.title}</h3>
               <ol>
                 {book.stories.map((story) => (
-                  <li>
+                  <li data-story={`${story.book}/${story.slug}`}>
                     <a href={getSlidePath(story, 1)}>{story.title}</a>
                   </li>
                 ))}
@@ -42,3 +47,10 @@ const formattedBuildTime = new Intl.DateTimeFormat("en", {
     <p>Built <time datetime={buildTime.toISOString()}>{formattedBuildTime} UTC</time></p>
   </footer>
 </Base>
+
+<script>
+  import { showLastRead } from "../scripts/reading-progress.js";
+
+  document.addEventListener("astro:page-load", showLastRead);
+  showLastRead();
+</script>

@@ -14,6 +14,7 @@ export async function getStaticPaths() {
       },
       props: {
         nextStory: stories[storyIndex + 1],
+        previousStory: stories[storyIndex - 1],
         slide,
         slideNumber: index + 1,
         story,
@@ -23,17 +24,31 @@ export async function getStaticPaths() {
   );
 }
 
-const { nextStory, slide, slideNumber, story, totalSlides } = Astro.props;
-const previousHref = slideNumber === 1 ? "/" : getSlidePath(story, slideNumber - 1);
+const { nextStory, previousStory, slide, slideNumber, story, totalSlides } = Astro.props;
+const isFirstSlide = slideNumber === 1;
+const previousHref = !isFirstSlide
+  ? getSlidePath(story, slideNumber - 1)
+  : previousStory
+    ? getSlidePath(previousStory, previousStory.slides.length)
+    : "/";
+const previousLabel = !isFirstSlide ? "Previous" : previousStory ? `← ${previousStory.title}` : "All stories";
 const isFinalSlide = slideNumber === totalSlides;
 const nextHref = isFinalSlide
   ? nextStory && getSlidePath(nextStory, 1)
   : getSlidePath(story, slideNumber + 1);
+const nextLabel = isFinalSlide ? `${nextStory?.title} →` : "Next";
 const nextSlide = isFinalSlide ? nextStory?.slides[0] : story.slides[slideNumber];
 ---
 
 <Base title={story.title} description={story.description}>
-  <main class="story-page" data-slide-navigation>
+  <main
+    class="story-page"
+    data-slide-navigation
+    data-story={`${story.book}/${story.slug}`}
+    data-story-title={story.title}
+    data-slide-number={slideNumber}
+    data-total-slides={totalSlides}
+  >
     <header class="story-header">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a class="brand" href="/">Gospel Stories</a>
@@ -97,9 +112,14 @@ const nextSlide = isFinalSlide ? nextStory?.slides[0] : story.slides[slideNumber
     </section>
 
     <nav class="slide-nav" aria-label="Slide navigation">
-      <a data-slide-previous href={previousHref}>{slideNumber === 1 ? "All stories" : "Previous"}</a>
-      <span>{story.title}</span>
-      {nextHref ? <a data-slide-next data-astro-prefetch="load" href={nextHref}>{isFinalSlide ? "Next story" : "Next"}</a> : <span>End</span>}
+      <a data-slide-previous href={previousHref} title={isFirstSlide ? previousLabel : undefined}>{previousLabel}</a>
+      {nextHref ? (
+        <a class="slide-nav-next" data-slide-next data-astro-prefetch="load" href={nextHref} title={isFinalSlide ? nextLabel : undefined}>
+          {nextLabel}
+        </a>
+      ) : (
+        <a class="slide-nav-next" href="/">All stories</a>
+      )}
     </nav>
 
     {nextSlide && (
@@ -113,8 +133,14 @@ const nextSlide = isFinalSlide ? nextStory?.slides[0] : story.slides[slideNumber
 </Base>
 
 <script>
+  import { recordCurrentSlide } from "../../../scripts/reading-progress.js";
   import { setupSlideNavigation } from "../../../scripts/slide-navigation.js";
 
-  document.addEventListener("astro:page-load", setupSlideNavigation);
-  setupSlideNavigation();
+  function setup() {
+    setupSlideNavigation();
+    recordCurrentSlide();
+  }
+
+  document.addEventListener("astro:page-load", setup);
+  setup();
 </script>

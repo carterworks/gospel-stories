@@ -76,10 +76,45 @@ h1 {
   letter-spacing: -0.025em;
 }
 
-.index-intro > p:last-child {
+.index-intro > p {
   margin: 0;
   color: var(--text-secondary);
   font-size: 1.1rem;
+}
+
+.continue-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--blue);
+  background: var(--panel);
+}
+
+.continue-reading[hidden] {
+  display: none;
+}
+
+.continue-reading-label {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.continue-reading a {
+  color: var(--blue);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.continue-reading-detail {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
 
 .book-list {
@@ -127,6 +162,24 @@ h1 {
 .book a {
   text-decoration-color: #bdc0c0;
   text-underline-offset: 0.2em;
+}
+
+.book li.is-last-read a {
+  font-weight: 700;
+}
+
+.book li.is-last-read::after {
+  content: "Last read";
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.25rem;
+  background: var(--blue);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
 }
 
 .story-page {
@@ -333,15 +386,19 @@ h1 {
 }
 
 .slide-nav a {
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
   color: var(--blue);
   font-weight: 700;
+  text-overflow: ellipsis;
   text-underline-offset: 0.2em;
+  white-space: nowrap;
 }
 
-.slide-nav span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.slide-nav-next {
+  margin-left: auto;
+  text-align: right;
 }
 
 @media (max-width: 760px) {
@@ -380,10 +437,6 @@ h1 {
 
   .breadcrumb {
     gap: 0.2rem 0.4rem;
-  }
-
-  .slide-nav span {
-    display: none;
   }
 }
 
