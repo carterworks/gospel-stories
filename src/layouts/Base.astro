@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 
 const { title = "Gospel Stories", description } = Astro.props;
@@ -14,6 +15,7 @@ const pageTitle = title === "Gospel Stories" ? title : `${title} | Gospel Storie
     <meta name="description" content={description ?? "Illustrated scripture stories for children."} />
     <link rel="preconnect" href="https://www.churchofjesuschrist.org" />
     <title>{pageTitle}</title>
+    <Font cssVariable="--font-libre-baskerville" preload={[{ weight: "400", style: "normal" }]} />
     <ClientRouter />
   </head>
   <body>
